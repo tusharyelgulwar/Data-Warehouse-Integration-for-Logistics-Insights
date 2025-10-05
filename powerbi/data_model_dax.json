@@ -1,0 +1,749 @@
+{
+  "name": "LogisticsDataWarehouseModel",
+  "description": "Power BI data model for logistics insights",
+  "tables": [
+    {
+      "name": "DimDate",
+      "description": "Date dimension table",
+      "columns": [
+        {
+          "name": "DateKey",
+          "dataType": "Whole Number",
+          "description": "Date key in YYYYMMDD format"
+        },
+        {
+          "name": "FullDate",
+          "dataType": "Date",
+          "description": "Full date"
+        },
+        {
+          "name": "Year",
+          "dataType": "Whole Number",
+          "description": "Year"
+        },
+        {
+          "name": "Quarter",
+          "dataType": "Whole Number",
+          "description": "Quarter (1-4)"
+        },
+        {
+          "name": "Month",
+          "dataType": "Whole Number",
+          "description": "Month (1-12)"
+        },
+        {
+          "name": "MonthName",
+          "dataType": "Text",
+          "description": "Month name"
+        },
+        {
+          "name": "QuarterName",
+          "dataType": "Text",
+          "description": "Quarter name (Q1, Q2, Q3, Q4)"
+        },
+        {
+          "name": "IsWeekend",
+          "dataType": "True/False",
+          "description": "Is weekend flag"
+        },
+        {
+          "name": "IsHoliday",
+          "dataType": "True/False",
+          "description": "Is holiday flag"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Current Year",
+          "expression": "YEAR(TODAY())",
+          "description": "Current year"
+        },
+        {
+          "name": "Current Month",
+          "expression": "MONTH(TODAY())",
+          "description": "Current month"
+        }
+      ]
+    },
+    {
+      "name": "DimCustomer",
+      "description": "Customer dimension table",
+      "columns": [
+        {
+          "name": "CustomerKey",
+          "dataType": "Whole Number",
+          "description": "Customer dimension key"
+        },
+        {
+          "name": "CustomerID",
+          "dataType": "Text",
+          "description": "Customer ID"
+        },
+        {
+          "name": "CustomerName",
+          "dataType": "Text",
+          "description": "Customer name"
+        },
+        {
+          "name": "CustomerType",
+          "dataType": "Text",
+          "description": "Customer type"
+        },
+        {
+          "name": "Industry",
+          "dataType": "Text",
+          "description": "Customer industry"
+        },
+        {
+          "name": "Region",
+          "dataType": "Text",
+          "description": "Customer region"
+        },
+        {
+          "name": "Country",
+          "dataType": "Text",
+          "description": "Customer country"
+        },
+        {
+          "name": "City",
+          "dataType": "Text",
+          "description": "Customer city"
+        },
+        {
+          "name": "IsActive",
+          "dataType": "True/False",
+          "description": "Is active customer"
+        },
+        {
+          "name": "CustomerSegment",
+          "dataType": "Text",
+          "description": "Customer segment (Enterprise, Commercial, Other)"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Active Customers",
+          "expression": "CALCULATE(COUNTROWS(DimCustomer), DimCustomer[IsActive] = TRUE())",
+          "description": "Count of active customers"
+        }
+      ]
+    },
+    {
+      "name": "DimProduct",
+      "description": "Product dimension table",
+      "columns": [
+        {
+          "name": "ProductKey",
+          "dataType": "Whole Number",
+          "description": "Product dimension key"
+        },
+        {
+          "name": "ProductID",
+          "dataType": "Text",
+          "description": "Product ID"
+        },
+        {
+          "name": "ProductName",
+          "dataType": "Text",
+          "description": "Product name"
+        },
+        {
+          "name": "ProductCategory",
+          "dataType": "Text",
+          "description": "Product category"
+        },
+        {
+          "name": "ProductSubcategory",
+          "dataType": "Text",
+          "description": "Product subcategory"
+        },
+        {
+          "name": "Brand",
+          "dataType": "Text",
+          "description": "Product brand"
+        },
+        {
+          "name": "IsActive",
+          "dataType": "True/False",
+          "description": "Is active product"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Active Products",
+          "expression": "CALCULATE(COUNTROWS(DimProduct), DimProduct[IsActive] = TRUE())",
+          "description": "Count of active products"
+        }
+      ]
+    },
+    {
+      "name": "DimCarrier",
+      "description": "Carrier dimension table",
+      "columns": [
+        {
+          "name": "CarrierKey",
+          "dataType": "Whole Number",
+          "description": "Carrier dimension key"
+        },
+        {
+          "name": "CarrierID",
+          "dataType": "Text",
+          "description": "Carrier ID"
+        },
+        {
+          "name": "CarrierName",
+          "dataType": "Text",
+          "description": "Carrier name"
+        },
+        {
+          "name": "CarrierType",
+          "dataType": "Text",
+          "description": "Carrier type"
+        },
+        {
+          "name": "ServiceLevel",
+          "dataType": "Text",
+          "description": "Service level"
+        },
+        {
+          "name": "IsActive",
+          "dataType": "True/False",
+          "description": "Is active carrier"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Active Carriers",
+          "expression": "CALCULATE(COUNTROWS(DimCarrier), DimCarrier[IsActive] = TRUE())",
+          "description": "Count of active carriers"
+        }
+      ]
+    },
+    {
+      "name": "DimLocation",
+      "description": "Location dimension table",
+      "columns": [
+        {
+          "name": "LocationKey",
+          "dataType": "Whole Number",
+          "description": "Location dimension key"
+        },
+        {
+          "name": "LocationID",
+          "dataType": "Text",
+          "description": "Location ID"
+        },
+        {
+          "name": "LocationName",
+          "dataType": "Text",
+          "description": "Location name"
+        },
+        {
+          "name": "LocationType",
+          "dataType": "Text",
+          "description": "Location type (Warehouse, Store, DC, etc.)"
+        },
+        {
+          "name": "City",
+          "dataType": "Text",
+          "description": "City"
+        },
+        {
+          "name": "StateProvince",
+          "dataType": "Text",
+          "description": "State or Province"
+        },
+        {
+          "name": "Country",
+          "dataType": "Text",
+          "description": "Country"
+        },
+        {
+          "name": "Latitude",
+          "dataType": "Decimal Number",
+          "description": "Latitude"
+        },
+        {
+          "name": "Longitude",
+          "dataType": "Decimal Number",
+          "description": "Longitude"
+        },
+        {
+          "name": "IsActive",
+          "dataType": "True/False",
+          "description": "Is active location"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Active Locations",
+          "expression": "CALCULATE(COUNTROWS(DimLocation), DimLocation[IsActive] = TRUE())",
+          "description": "Count of active locations"
+        }
+      ]
+    },
+    {
+      "name": "FactShipments",
+      "description": "Shipment fact table",
+      "columns": [
+        {
+          "name": "ShipmentKey",
+          "dataType": "Whole Number",
+          "description": "Shipment fact key"
+        },
+        {
+          "name": "ShipmentID",
+          "dataType": "Text",
+          "description": "Shipment ID"
+        },
+        {
+          "name": "DateKey",
+          "dataType": "Whole Number",
+          "description": "Date key"
+        },
+        {
+          "name": "PickupDateKey",
+          "dataType": "Whole Number",
+          "description": "Pickup date key"
+        },
+        {
+          "name": "DeliveryDateKey",
+          "dataType": "Whole Number",
+          "description": "Delivery date key"
+        },
+        {
+          "name": "CustomerKey",
+          "dataType": "Whole Number",
+          "description": "Customer dimension key"
+        },
+        {
+          "name": "CarrierKey",
+          "dataType": "Whole Number",
+          "description": "Carrier dimension key"
+        },
+        {
+          "name": "OriginLocationKey",
+          "dataType": "Whole Number",
+          "description": "Origin location key"
+        },
+        {
+          "name": "DestinationLocationKey",
+          "dataType": "Whole Number",
+          "description": "Destination location key"
+        },
+        {
+          "name": "TrackingNumber",
+          "dataType": "Text",
+          "description": "Tracking number"
+        },
+        {
+          "name": "Status",
+          "dataType": "Text",
+          "description": "Shipment status"
+        },
+        {
+          "name": "Weight",
+          "dataType": "Decimal Number",
+          "description": "Shipment weight"
+        },
+        {
+          "name": "Volume",
+          "dataType": "Decimal Number",
+          "description": "Shipment volume"
+        },
+        {
+          "name": "Cost",
+          "dataType": "Currency",
+          "description": "Shipment cost"
+        },
+        {
+          "name": "DistanceMiles",
+          "dataType": "Decimal Number",
+          "description": "Distance in miles"
+        },
+        {
+          "name": "TransitDays",
+          "dataType": "Whole Number",
+          "description": "Transit days"
+        },
+        {
+          "name": "OnTimeDelivery",
+          "dataType": "True/False",
+          "description": "On-time delivery flag"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Total Shipments",
+          "expression": "COUNTROWS(FactShipments)",
+          "description": "Total number of shipments"
+        },
+        {
+          "name": "Total Weight",
+          "expression": "SUM(FactShipments[Weight])",
+          "description": "Total weight of all shipments"
+        },
+        {
+          "name": "Total Volume",
+          "expression": "SUM(FactShipments[Volume])",
+          "description": "Total volume of all shipments"
+        },
+        {
+          "name": "Total Cost",
+          "expression": "SUM(FactShipments[Cost])",
+          "description": "Total cost of all shipments"
+        },
+        {
+          "name": "Average Transit Days",
+          "expression": "AVERAGE(FactShipments[TransitDays])",
+          "description": "Average transit days"
+        },
+        {
+          "name": "On-Time Delivery Rate",
+          "expression": "DIVIDE(SUMX(FactShipments, IF(FactShipments[OnTimeDelivery] = TRUE(), 1, 0)), COUNTROWS(FactShipments), 0)",
+          "description": "Percentage of on-time deliveries"
+        },
+        {
+          "name": "Average Cost Per Shipment",
+          "expression": "DIVIDE(SUM(FactShipments[Cost]), COUNTROWS(FactShipments), 0)",
+          "description": "Average cost per shipment"
+        },
+        {
+          "name": "Shipments YTD",
+          "expression": "CALCULATE(COUNTROWS(FactShipments), DimDate[Year] = YEAR(TODAY()))",
+          "description": "Shipments year-to-date"
+        },
+        {
+          "name": "Cost YTD",
+          "expression": "CALCULATE(SUM(FactShipments[Cost]), DimDate[Year] = YEAR(TODAY()))",
+          "description": "Cost year-to-date"
+        }
+      ]
+    },
+    {
+      "name": "FactOrders",
+      "description": "Order fact table",
+      "columns": [
+        {
+          "name": "OrderKey",
+          "dataType": "Whole Number",
+          "description": "Order fact key"
+        },
+        {
+          "name": "OrderID",
+          "dataType": "Text",
+          "description": "Order ID"
+        },
+        {
+          "name": "DateKey",
+          "dataType": "Whole Number",
+          "description": "Date key"
+        },
+        {
+          "name": "OrderDateKey",
+          "dataType": "Whole Number",
+          "description": "Order date key"
+        },
+        {
+          "name": "RequiredDateKey",
+          "dataType": "Whole Number",
+          "description": "Required date key"
+        },
+        {
+          "name": "ShippedDateKey",
+          "dataType": "Whole Number",
+          "description": "Shipped date key"
+        },
+        {
+          "name": "CustomerKey",
+          "dataType": "Whole Number",
+          "description": "Customer dimension key"
+        },
+        {
+          "name": "LocationKey",
+          "dataType": "Whole Number",
+          "description": "Location dimension key"
+        },
+        {
+          "name": "ProductKey",
+          "dataType": "Whole Number",
+          "description": "Product dimension key"
+        },
+        {
+          "name": "Status",
+          "dataType": "Text",
+          "description": "Order status"
+        },
+        {
+          "name": "Quantity",
+          "dataType": "Whole Number",
+          "description": "Order quantity"
+        },
+        {
+          "name": "UnitPrice",
+          "dataType": "Currency",
+          "description": "Unit price"
+        },
+        {
+          "name": "TotalAmount",
+          "dataType": "Currency",
+          "description": "Total order amount"
+        },
+        {
+          "name": "Currency",
+          "dataType": "Text",
+          "description": "Currency code"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Total Orders",
+          "expression": "COUNTROWS(FactOrders)",
+          "description": "Total number of orders"
+        },
+        {
+          "name": "Total Quantity",
+          "expression": "SUM(FactOrders[Quantity])",
+          "description": "Total quantity ordered"
+        },
+        {
+          "name": "Total Revenue",
+          "expression": "SUM(FactOrders[TotalAmount])",
+          "description": "Total revenue"
+        },
+        {
+          "name": "Average Order Value",
+          "expression": "DIVIDE(SUM(FactOrders[TotalAmount]), COUNTROWS(FactOrders), 0)",
+          "description": "Average order value"
+        },
+        {
+          "name": "Orders YTD",
+          "expression": "CALCULATE(COUNTROWS(FactOrders), DimDate[Year] = YEAR(TODAY()))",
+          "description": "Orders year-to-date"
+        },
+        {
+          "name": "Revenue YTD",
+          "expression": "CALCULATE(SUM(FactOrders[TotalAmount]), DimDate[Year] = YEAR(TODAY()))",
+          "description": "Revenue year-to-date"
+        }
+      ]
+    },
+    {
+      "name": "FactInventory",
+      "description": "Inventory fact table",
+      "columns": [
+        {
+          "name": "InventoryKey",
+          "dataType": "Whole Number",
+          "description": "Inventory fact key"
+        },
+        {
+          "name": "ProductKey",
+          "dataType": "Whole Number",
+          "description": "Product dimension key"
+        },
+        {
+          "name": "LocationKey",
+          "dataType": "Whole Number",
+          "description": "Location dimension key"
+        },
+        {
+          "name": "DateKey",
+          "dataType": "Whole Number",
+          "description": "Date key"
+        },
+        {
+          "name": "QuantityOnHand",
+          "dataType": "Whole Number",
+          "description": "Quantity on hand"
+        },
+        {
+          "name": "QuantityReserved",
+          "dataType": "Whole Number",
+          "description": "Quantity reserved"
+        },
+        {
+          "name": "QuantityAvailable",
+          "dataType": "Whole Number",
+          "description": "Quantity available"
+        },
+        {
+          "name": "UnitCost",
+          "dataType": "Currency",
+          "description": "Unit cost"
+        },
+        {
+          "name": "TotalValue",
+          "dataType": "Currency",
+          "description": "Total inventory value"
+        },
+        {
+          "name": "DaysOfSupply",
+          "dataType": "Whole Number",
+          "description": "Days of supply"
+        },
+        {
+          "name": "StockoutRisk",
+          "dataType": "Text",
+          "description": "Stockout risk level"
+        }
+      ],
+      "measures": [
+        {
+          "name": "Total Inventory Value",
+          "expression": "SUM(FactInventory[TotalValue])",
+          "description": "Total inventory value"
+        },
+        {
+          "name": "Average Days of Supply",
+          "expression": "AVERAGE(FactInventory[DaysOfSupply])",
+          "description": "Average days of supply"
+        },
+        {
+          "name": "Items at Stockout Risk",
+          "expression": "CALCULATE(COUNTROWS(FactInventory), FactInventory[StockoutRisk] = \"High\")",
+          "description": "Items at high stockout risk"
+        }
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "name": "FactShipments to DimDate",
+      "fromTable": "FactShipments",
+      "fromColumn": "DateKey",
+      "toTable": "DimDate",
+      "toColumn": "DateKey",
+      "crossFilteringBehavior": "BothDirections"
+    },
+    {
+      "name": "FactShipments to DimCustomer",
+      "fromTable": "FactShipments",
+      "fromColumn": "CustomerKey",
+      "toTable": "DimCustomer",
+      "toColumn": "CustomerKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactShipments to DimCarrier",
+      "fromTable": "FactShipments",
+      "fromColumn": "CarrierKey",
+      "toTable": "DimCarrier",
+      "toColumn": "CarrierKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactShipments to DimLocation (Origin)",
+      "fromTable": "FactShipments",
+      "fromColumn": "OriginLocationKey",
+      "toTable": "DimLocation",
+      "toColumn": "LocationKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactShipments to DimLocation (Destination)",
+      "fromTable": "FactShipments",
+      "fromColumn": "DestinationLocationKey",
+      "toTable": "DimLocation",
+      "toColumn": "LocationKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactOrders to DimDate",
+      "fromTable": "FactOrders",
+      "fromColumn": "DateKey",
+      "toTable": "DimDate",
+      "toColumn": "DateKey",
+      "crossFilteringBehavior": "BothDirections"
+    },
+    {
+      "name": "FactOrders to DimCustomer",
+      "fromTable": "FactOrders",
+      "fromColumn": "CustomerKey",
+      "toTable": "DimCustomer",
+      "toColumn": "CustomerKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactOrders to DimProduct",
+      "fromTable": "FactOrders",
+      "fromColumn": "ProductKey",
+      "toTable": "DimProduct",
+      "toColumn": "ProductKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactOrders to DimLocation",
+      "fromTable": "FactOrders",
+      "fromColumn": "LocationKey",
+      "toTable": "DimLocation",
+      "toColumn": "LocationKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactInventory to DimDate",
+      "fromTable": "FactInventory",
+      "fromColumn": "DateKey",
+      "toTable": "DimDate",
+      "toColumn": "DateKey",
+      "crossFilteringBehavior": "BothDirections"
+    },
+    {
+      "name": "FactInventory to DimProduct",
+      "fromTable": "FactInventory",
+      "fromColumn": "ProductKey",
+      "toTable": "DimProduct",
+      "toColumn": "ProductKey",
+      "crossFilteringBehavior": "OneDirection"
+    },
+    {
+      "name": "FactInventory to DimLocation",
+      "fromTable": "FactInventory",
+      "fromColumn": "LocationKey",
+      "toTable": "DimLocation",
+      "toColumn": "LocationKey",
+      "crossFilteringBehavior": "OneDirection"
+    }
+  ],
+  "perspectives": [
+    {
+      "name": "Logistics Operations",
+      "description": "Logistics operations perspective",
+      "tables": ["DimDate", "DimCustomer", "DimCarrier", "DimLocation", "FactShipments"],
+      "measures": [
+        "Total Shipments",
+        "Total Weight",
+        "Total Cost",
+        "Average Transit Days",
+        "On-Time Delivery Rate"
+      ]
+    },
+    {
+      "name": "Sales Performance",
+      "description": "Sales performance perspective",
+      "tables": ["DimDate", "DimCustomer", "DimProduct", "DimLocation", "FactOrders"],
+      "measures": [
+        "Total Orders",
+        "Total Revenue",
+        "Average Order Value",
+        "Orders YTD",
+        "Revenue YTD"
+      ]
+    },
+    {
+      "name": "Inventory Management",
+      "description": "Inventory management perspective",
+      "tables": ["DimDate", "DimProduct", "DimLocation", "FactInventory"],
+      "measures": [
+        "Total Inventory Value",
+        "Average Days of Supply",
+        "Items at Stockout Risk"
+      ]
+    }
+  ]
+}
+
+
+
+
+

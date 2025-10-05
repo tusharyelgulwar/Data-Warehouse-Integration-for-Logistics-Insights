@@ -1,0 +1,480 @@
+{
+  "name": "DataTransformationFlow",
+  "properties": {
+    "description": "Data transformation flow for logistics data",
+    "type": "MappingDataFlow",
+    "typeProperties": {
+      "sources": [
+        {
+          "name": "TMSSource",
+          "description": "TMS shipments source",
+          "dataset": {
+            "referenceName": "TMSStagingDataset",
+            "type": "DatasetReference"
+          },
+          "outputs": [
+            {
+              "name": "output1",
+              "schema": [
+                {
+                  "name": "shipment_id",
+                  "type": "String"
+                },
+                {
+                  "name": "carrier_id",
+                  "type": "String"
+                },
+                {
+                  "name": "origin_location",
+                  "type": "String"
+                },
+                {
+                  "name": "destination_location",
+                  "type": "String"
+                },
+                {
+                  "name": "pickup_date",
+                  "type": "DateTime"
+                },
+                {
+                  "name": "delivery_date",
+                  "type": "DateTime"
+                },
+                {
+                  "name": "status",
+                  "type": "String"
+                },
+                {
+                  "name": "weight",
+                  "type": "Decimal"
+                },
+                {
+                  "name": "cost",
+                  "type": "Decimal"
+                },
+                {
+                  "name": "customer_id",
+                  "type": "String"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "ERPSource",
+          "description": "ERP orders source",
+          "dataset": {
+            "referenceName": "ERPStagingDataset",
+            "type": "DatasetReference"
+          },
+          "outputs": [
+            {
+              "name": "output1",
+              "schema": [
+                {
+                  "name": "order_id",
+                  "type": "String"
+                },
+                {
+                  "name": "customer_id",
+                  "type": "String"
+                },
+                {
+                  "name": "order_date",
+                  "type": "DateTime"
+                },
+                {
+                  "name": "total_amount",
+                  "type": "Decimal"
+                },
+                {
+                  "name": "product_id",
+                  "type": "String"
+                },
+                {
+                  "name": "quantity",
+                  "type": "Int32"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "CRMSource",
+          "description": "CRM customers source",
+          "dataset": {
+            "referenceName": "CRMStagingDataset",
+            "type": "DatasetReference"
+          },
+          "outputs": [
+            {
+              "name": "output1",
+              "schema": [
+                {
+                  "name": "customer_id",
+                  "type": "String"
+                },
+                {
+                  "name": "customer_name",
+                  "type": "String"
+                },
+                {
+                  "name": "industry",
+                  "type": "String"
+                },
+                {
+                  "name": "region",
+                  "type": "String"
+                },
+                {
+                  "name": "email",
+                  "type": "String"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "sinks": [
+        {
+          "name": "CustomerDimensionSink",
+          "description": "Customer dimension sink",
+          "dataset": {
+            "referenceName": "CustomerDimensionDataset",
+            "type": "DatasetReference"
+          },
+          "inputs": [
+            {
+              "name": "CustomerTransform"
+            }
+          ]
+        },
+        {
+          "name": "ProductDimensionSink",
+          "description": "Product dimension sink",
+          "dataset": {
+            "referenceName": "ProductDimensionDataset",
+            "type": "DatasetReference"
+          },
+          "inputs": [
+            {
+              "name": "ProductTransform"
+            }
+          ]
+        },
+        {
+          "name": "ShipmentFactSink",
+          "description": "Shipment fact sink",
+          "dataset": {
+            "referenceName": "ShipmentFactDataset",
+            "type": "DatasetReference"
+          },
+          "inputs": [
+            {
+              "name": "ShipmentFactTransform"
+            }
+          ]
+        },
+        {
+          "name": "OrderFactSink",
+          "description": "Order fact sink",
+          "dataset": {
+            "referenceName": "OrderFactDataset",
+            "type": "DatasetReference"
+          },
+          "inputs": [
+            {
+              "name": "OrderFactTransform"
+            }
+          ]
+        }
+      ],
+      "transformations": [
+        {
+          "name": "DataCleansing",
+          "description": "Data cleansing and validation",
+          "type": "DerivedColumn",
+          "inputs": [
+            {
+              "name": "TMSSource"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            }
+          ],
+          "columns": [
+            {
+              "name": "shipment_id",
+              "expression": "trim(shipment_id)"
+            },
+            {
+              "name": "carrier_id",
+              "expression": "trim(carrier_id)"
+            },
+            {
+              "name": "origin_location",
+              "expression": "initCap(trim(origin_location))"
+            },
+            {
+              "name": "destination_location",
+              "expression": "initCap(trim(destination_location))"
+            },
+            {
+              "name": "weight",
+              "expression": "case when weight < 0 then 0 else weight end"
+            },
+            {
+              "name": "cost",
+              "expression": "case when cost < 0 then 0 else cost end"
+            },
+            {
+              "name": "status",
+              "expression": "upper(trim(status))"
+            }
+          ]
+        },
+        {
+          "name": "CustomerTransform",
+          "description": "Customer dimension transformation",
+          "type": "DerivedColumn",
+          "inputs": [
+            {
+              "name": "CRMSource"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            }
+          ],
+          "columns": [
+            {
+              "name": "customer_id",
+              "expression": "trim(customer_id)"
+            },
+            {
+              "name": "customer_name",
+              "expression": "initCap(trim(customer_name))"
+            },
+            {
+              "name": "industry",
+              "expression": "initCap(trim(industry))"
+            },
+            {
+              "name": "region",
+              "expression": "initCap(trim(region))"
+            },
+            {
+              "name": "email",
+              "expression": "lower(trim(email))"
+            },
+            {
+              "name": "effective_date",
+              "expression": "currentDate()"
+            },
+            {
+              "name": "current_flag",
+              "expression": "true"
+            },
+            {
+              "name": "is_active",
+              "expression": "true"
+            }
+          ]
+        },
+        {
+          "name": "ProductTransform",
+          "description": "Product dimension transformation",
+          "type": "DerivedColumn",
+          "inputs": [
+            {
+              "name": "ERPSource"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            }
+          ],
+          "columns": [
+            {
+              "name": "product_id",
+              "expression": "trim(product_id)"
+            },
+            {
+              "name": "product_name",
+              "expression": "initCap(trim(product_name))"
+            },
+            {
+              "name": "product_category",
+              "expression": "initCap(trim(product_category))"
+            },
+            {
+              "name": "effective_date",
+              "expression": "currentDate()"
+            },
+            {
+              "name": "current_flag",
+              "expression": "true"
+            },
+            {
+              "name": "is_active",
+              "expression": "true"
+            }
+          ]
+        },
+        {
+          "name": "ShipmentFactTransform",
+          "description": "Shipment fact transformation",
+          "type": "DerivedColumn",
+          "inputs": [
+            {
+              "name": "DataCleansing"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            }
+          ],
+          "columns": [
+            {
+              "name": "shipment_id",
+              "expression": "shipment_id"
+            },
+            {
+              "name": "date_key",
+              "expression": "toString(currentDate(), 'yyyyMMdd')"
+            },
+            {
+              "name": "pickup_date_key",
+              "expression": "toString(pickup_date, 'yyyyMMdd')"
+            },
+            {
+              "name": "delivery_date_key",
+              "expression": "toString(delivery_date, 'yyyyMMdd')"
+            },
+            {
+              "name": "transit_days",
+              "expression": "datediff(delivery_date, pickup_date)"
+            },
+            {
+              "name": "on_time_delivery",
+              "expression": "case when datediff(delivery_date, pickup_date) <= 3 then true else false end"
+            }
+          ]
+        },
+        {
+          "name": "OrderFactTransform",
+          "description": "Order fact transformation",
+          "type": "DerivedColumn",
+          "inputs": [
+            {
+              "name": "ERPSource"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            }
+          ],
+          "columns": [
+            {
+              "name": "order_id",
+              "expression": "order_id"
+            },
+            {
+              "name": "date_key",
+              "expression": "toString(currentDate(), 'yyyyMMdd')"
+            },
+            {
+              "name": "order_date_key",
+              "expression": "toString(order_date, 'yyyyMMdd')"
+            },
+            {
+              "name": "quantity",
+              "expression": "case when quantity < 0 then 0 else quantity end"
+            },
+            {
+              "name": "total_amount",
+              "expression": "case when total_amount < 0 then 0 else total_amount end"
+            }
+          ]
+        },
+        {
+          "name": "DataQualityCheck",
+          "description": "Data quality validation",
+          "type": "Filter",
+          "inputs": [
+            {
+              "name": "ShipmentFactTransform"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            },
+            {
+              "name": "output2"
+            }
+          ],
+          "filterCondition": "isNull(shipment_id) == false && isNull(customer_id) == false && weight >= 0 && cost >= 0"
+        },
+        {
+          "name": "AggregateMetrics",
+          "description": "Aggregate business metrics",
+          "type": "Aggregate",
+          "inputs": [
+            {
+              "name": "DataQualityCheck"
+            }
+          ],
+          "outputs": [
+            {
+              "name": "output1"
+            }
+          ],
+          "aggregations": [
+            {
+              "name": "total_shipments",
+              "expression": "count()"
+            },
+            {
+              "name": "total_weight",
+              "expression": "sum(weight)"
+            },
+            {
+              "name": "total_cost",
+              "expression": "sum(cost)"
+            },
+            {
+              "name": "avg_transit_days",
+              "expression": "avg(transit_days)"
+            },
+            {
+              "name": "on_time_percentage",
+              "expression": "avg(toInteger(on_time_delivery)) * 100"
+            }
+          ],
+          "groupBy": [
+            "carrier_id",
+            "status"
+          ]
+        }
+      ],
+      "script": "-- Data Transformation Flow Script\n-- This script defines the data flow transformations\n\n-- Clean and validate TMS shipment data\nTMSSource output(\n    shipment_id as string,\n    carrier_id as string,\n    origin_location as string,\n    destination_location as string,\n    pickup_date as timestamp,\n    delivery_date as timestamp,\n    status as string,\n    weight as decimal(10,2),\n    cost as decimal(12,2),\n    customer_id as string\n) ~> DataCleansing\n\n-- Transform customer data\nCRMSource output(\n    customer_id as string,\n    customer_name as string,\n    industry as string,\n    region as string,\n    email as string\n) ~> CustomerTransform\n\n-- Transform product data\nERPSource output(\n    product_id as string,\n    product_name as string,\n    product_category as string\n) ~> ProductTransform\n\n-- Apply data cleansing rules\nDataCleansing derive(\n    shipment_id = trim(shipment_id),\n    carrier_id = trim(carrier_id),\n    origin_location = initCap(trim(origin_location)),\n    destination_location = initCap(trim(destination_location)),\n    weight = case when weight < 0 then 0 else weight end,\n    cost = case when cost < 0 then 0 else cost end,\n    status = upper(trim(status))\n) ~> ShipmentFactTransform\n\n-- Create shipment facts\nShipmentFactTransform derive(\n    date_key = toString(currentDate(), 'yyyyMMdd'),\n    pickup_date_key = toString(pickup_date, 'yyyyMMdd'),\n    delivery_date_key = toString(delivery_date, 'yyyyMMdd'),\n    transit_days = datediff(delivery_date, pickup_date),\n    on_time_delivery = case when datediff(delivery_date, pickup_date) <= 3 then true else false end\n) ~> ShipmentFactSink\n\n-- Create order facts\nOrderFactTransform derive(\n    date_key = toString(currentDate(), 'yyyyMMdd'),\n    order_date_key = toString(order_date, 'yyyyMMdd'),\n    quantity = case when quantity < 0 then 0 else quantity end,\n    total_amount = case when total_amount < 0 then 0 else total_amount end\n) ~> OrderFactSink\n\n-- Apply data quality checks\nDataQualityCheck filter(\n    isNull(shipment_id) == false &&\n    isNull(customer_id) == false &&\n    weight >= 0 &&\n    cost >= 0\n) ~> CustomerDimensionSink\n\n-- Aggregate business metrics\nAggregateMetrics aggregate(\n    total_shipments = count(),\n    total_weight = sum(weight),\n    total_cost = sum(cost),\n    avg_transit_days = avg(transit_days),\n    on_time_percentage = avg(toInteger(on_time_delivery)) * 100,\n    groupBy(carrier_id, status)\n) ~> ProductDimensionSink"
+    },
+    "annotations": [
+      "Logistics",
+      "Data Transformation",
+      "ETL"
+    ]
+  }
+}
+
+
+
+
+

@@ -1,0 +1,604 @@
+{
+  "name": "LogisticsDataWarehouseETL",
+  "properties": {
+    "description": "ETL Pipeline for Logistics Data Warehouse Integration",
+    "activities": [
+      {
+        "name": "ExtractTMSData",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "SqlSource",
+            "sqlReaderQuery": "SELECT * FROM shipments WHERE updated_date >= '@{formatDateTime(pipeline().TriggerTime, 'yyyy-MM-dd HH:mm:ss')}'",
+            "queryTimeout": "02:00:00"
+          },
+          "sink": {
+            "type": "SqlSink",
+            "tableOption": "autoCreate",
+            "writeBatchSize": 10000,
+            "writeBatchTimeout": "00:30:00"
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "shipment_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "shipment_id",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "carrier_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "carrier_id",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "origin_location",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "origin_location",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "destination_location",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "destination_location",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "pickup_date",
+                  "type": "DateTime"
+                },
+                "sink": {
+                  "name": "pickup_date",
+                  "type": "DateTime"
+                }
+              },
+              {
+                "source": {
+                  "name": "delivery_date",
+                  "type": "DateTime"
+                },
+                "sink": {
+                  "name": "delivery_date",
+                  "type": "DateTime"
+                }
+              },
+              {
+                "source": {
+                  "name": "status",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "status",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "weight",
+                  "type": "Decimal"
+                },
+                "sink": {
+                  "name": "weight",
+                  "type": "Decimal"
+                }
+              },
+              {
+                "source": {
+                  "name": "cost",
+                  "type": "Decimal"
+                },
+                "sink": {
+                  "name": "cost",
+                  "type": "Decimal"
+                }
+              },
+              {
+                "source": {
+                  "name": "customer_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "customer_id",
+                  "type": "String"
+                }
+              }
+            ]
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "TMSSourceDataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "TMSStagingDataset",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "ExtractERPData",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "SqlSource",
+            "sqlReaderQuery": "SELECT o.*, od.product_id, od.quantity, od.unit_price FROM orders o LEFT JOIN order_details od ON o.order_id = od.order_id WHERE o.updated_date >= '@{formatDateTime(pipeline().TriggerTime, 'yyyy-MM-dd HH:mm:ss')}'",
+            "queryTimeout": "02:00:00"
+          },
+          "sink": {
+            "type": "SqlSink",
+            "tableOption": "autoCreate",
+            "writeBatchSize": 10000,
+            "writeBatchTimeout": "00:30:00"
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "order_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "order_id",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "customer_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "customer_id",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "order_date",
+                  "type": "DateTime"
+                },
+                "sink": {
+                  "name": "order_date",
+                  "type": "DateTime"
+                }
+              },
+              {
+                "source": {
+                  "name": "total_amount",
+                  "type": "Decimal"
+                },
+                "sink": {
+                  "name": "total_amount",
+                  "type": "Decimal"
+                }
+              },
+              {
+                "source": {
+                  "name": "product_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "product_id",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "quantity",
+                  "type": "Int32"
+                },
+                "sink": {
+                  "name": "quantity",
+                  "type": "Int32"
+                }
+              }
+            ]
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "ERPSourceDataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ERPStagingDataset",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "ExtractCRMData",
+        "type": "Copy",
+        "dependsOn": [],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "SqlSource",
+            "sqlReaderQuery": "SELECT * FROM customers WHERE is_active = 1",
+            "queryTimeout": "02:00:00"
+          },
+          "sink": {
+            "type": "SqlSink",
+            "tableOption": "autoCreate",
+            "writeBatchSize": 10000,
+            "writeBatchTimeout": "00:30:00"
+          },
+          "enableStaging": false,
+          "translator": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "customer_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "customer_id",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "customer_name",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "customer_name",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "industry",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "industry",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "region",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "region",
+                  "type": "String"
+                }
+              },
+              {
+                "source": {
+                  "name": "email",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "email",
+                  "type": "String"
+                }
+              }
+            ]
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "CRMSourceDataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "CRMStagingDataset",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "DataTransformation",
+        "type": "DataFlow",
+        "dependsOn": [
+          {
+            "activity": "ExtractTMSData",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "ExtractERPData",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          },
+          {
+            "activity": "ExtractCRMData",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "0.12:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "shipment_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "shipment_id",
+                  "type": "String"
+                }
+              }
+            ]
+          },
+          "sink": {
+            "type": "TabularTranslator",
+            "mappings": [
+              {
+                "source": {
+                  "name": "shipment_id",
+                  "type": "String"
+                },
+                "sink": {
+                  "name": "shipment_id",
+                  "type": "String"
+                }
+              }
+            ]
+          }
+        },
+        "inputs": [
+          {
+            "referenceName": "TMSStagingDataset",
+            "type": "DatasetReference"
+          },
+          {
+            "referenceName": "ERPStagingDataset",
+            "type": "DatasetReference"
+          },
+          {
+            "referenceName": "CRMStagingDataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "TransformedDataDataset",
+            "type": "DatasetReference"
+          }
+        ]
+      },
+      {
+        "name": "LoadDimensions",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "DataTransformation",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "storedProcedureName": "[etl].[sp_load_dimensions]",
+          "storedProcedureParameters": {
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "String"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "DataWarehouseLinkedService",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "LoadFacts",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "LoadDimensions",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "storedProcedureName": "[etl].[sp_load_facts]",
+          "storedProcedureParameters": {
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "String"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "DataWarehouseLinkedService",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "DataQualityCheck",
+        "type": "SqlServerStoredProcedure",
+        "dependsOn": [
+          {
+            "activity": "LoadFacts",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "storedProcedureName": "[etl].[sp_data_quality_check]",
+          "storedProcedureParameters": {
+            "batch_id": {
+              "value": {
+                "value": "@pipeline().RunId",
+                "type": "Expression"
+              },
+              "type": "String"
+            }
+          }
+        },
+        "linkedServiceName": {
+          "referenceName": "DataWarehouseLinkedService",
+          "type": "LinkedServiceReference"
+        }
+      },
+      {
+        "name": "ArchiveProcessedData",
+        "type": "Copy",
+        "dependsOn": [
+          {
+            "activity": "DataQualityCheck",
+            "dependencyConditions": [
+              "Succeeded"
+            ]
+          }
+        ],
+        "policy": {
+          "timeout": "7.00:00:00",
+          "retry": 0,
+          "retryIntervalInSeconds": 30,
+          "secureOutput": false,
+          "secureInput": false
+        },
+        "userProperties": [],
+        "typeProperties": {
+          "source": {
+            "type": "SqlSource",
+            "sqlReaderQuery": "SELECT * FROM staging.tms_shipments WHERE batch_id = '@{pipeline().RunId}'",
+            "queryTimeout": "02:00:00"
+          },
+          "sink": {
+            "type": "DelimitedTextSink",
+            "storeSettings": {
+              "type": "AzureBlobStorageWriteSettings"
+            },
+            "formatSettings": {
+              "type": "DelimitedTextWriteSettings"
+            }
+          },
+          "enableStaging": false
+        },
+        "inputs": [
+          {
+            "referenceName": "TMSStagingDataset",
+            "type": "DatasetReference"
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ArchiveDataset",
+            "type": "DatasetReference"
+          }
+        ]
+      }
+    ],
+    "folder": {
+      "name": "LogisticsETL"
+    },
+    "annotations": [
+      "Logistics",
+      "ETL",
+      "DataWarehouse"
+    ]
+  }
+}
+
+
+
+
+

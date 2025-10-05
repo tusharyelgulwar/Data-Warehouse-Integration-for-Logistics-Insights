@@ -1,0 +1,158 @@
+{
+  "name": "DataWarehouseLinkedService",
+  "properties": {
+    "description": "Linked service for SQL Server Data Warehouse",
+    "type": "SqlServer",
+    "typeProperties": {
+      "connectionString": "Server=@{linkedService().ServerName};Database=@{linkedService().DatabaseName};User ID=@{linkedService().UserName};Password=@{linkedService().Password};TrustServerCertificate=True;Encrypt=True;",
+      "userName": "@{linkedService().UserName}",
+      "password": {
+        "type": "SecureString",
+        "value": "@{linkedService().Password}"
+      }
+    },
+    "connectVia": {
+      "referenceName": "DataWarehouseIntegrationRuntime",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": [
+      "Logistics",
+      "DataWarehouse",
+      "SQL Server"
+    ]
+  }
+},
+{
+  "name": "TMSSourceLinkedService",
+  "properties": {
+    "description": "Linked service for TMS source system",
+    "type": "SqlServer",
+    "typeProperties": {
+      "connectionString": "Server=@{linkedService().TMSServerName};Database=@{linkedService().TMSDatabaseName};User ID=@{linkedService().TMSUserName};Password=@{linkedService().TMSPassword};TrustServerCertificate=True;Encrypt=True;",
+      "userName": "@{linkedService().TMSUserName}",
+      "password": {
+        "type": "SecureString",
+        "value": "@{linkedService().TMSPassword}"
+      }
+    },
+    "connectVia": {
+      "referenceName": "SourceSystemsIntegrationRuntime",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": [
+      "Logistics",
+      "TMS",
+      "Source System"
+    ]
+  }
+},
+{
+  "name": "ERPSourceLinkedService",
+  "properties": {
+    "description": "Linked service for ERP source system",
+    "type": "SqlServer",
+    "typeProperties": {
+      "connectionString": "Server=@{linkedService().ERPServerName};Database=@{linkedService().ERPDatabaseName};User ID=@{linkedService().ERPUserName};Password=@{linkedService().ERPPassword};TrustServerCertificate=True;Encrypt=True;",
+      "userName": "@{linkedService().ERPUserName}",
+      "password": {
+        "type": "SecureString",
+        "value": "@{linkedService().ERPPassword}"
+      }
+    },
+    "connectVia": {
+      "referenceName": "SourceSystemsIntegrationRuntime",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": [
+      "Logistics",
+      "ERP",
+      "Source System"
+    ]
+  }
+},
+{
+  "name": "CRMSourceLinkedService",
+  "properties": {
+    "description": "Linked service for CRM source system",
+    "type": "SqlServer",
+    "typeProperties": {
+      "connectionString": "Server=@{linkedService().CRMServerName};Database=@{linkedService().CRMDatabaseName};User ID=@{linkedService().CRMUserName};Password=@{linkedService().CRMPassword};TrustServerCertificate=True;Encrypt=True;",
+      "userName": "@{linkedService().CRMUserName}",
+      "password": {
+        "type": "SecureString",
+        "value": "@{linkedService().CRMPassword}"
+      }
+    },
+    "connectVia": {
+      "referenceName": "SourceSystemsIntegrationRuntime",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": [
+      "Logistics",
+      "CRM",
+      "Source System"
+    ]
+  }
+},
+{
+  "name": "AWSStorageLinkedService",
+  "properties": {
+    "description": "Linked service for AWS S3 storage",
+    "type": "AmazonS3",
+    "typeProperties": {
+      "accessKeyId": "@{linkedService().AWSAccessKeyId}",
+      "secretAccessKey": {
+        "type": "SecureString",
+        "value": "@{linkedService().AWSSecretAccessKey}"
+      },
+      "serviceUrl": "https://s3.amazonaws.com",
+      "forcePathStyle": false
+    },
+    "annotations": [
+      "Logistics",
+      "AWS",
+      "S3",
+      "Cloud Storage"
+    ]
+  }
+},
+{
+  "name": "AzureBlobStorageLinkedService",
+  "properties": {
+    "description": "Linked service for Azure Blob Storage",
+    "type": "AzureBlobStorage",
+    "typeProperties": {
+      "connectionString": "@{linkedService().AzureStorageConnectionString}",
+      "accountKey": {
+        "type": "SecureString",
+        "value": "@{linkedService().AzureStorageAccountKey}"
+      }
+    },
+    "annotations": [
+      "Logistics",
+      "Azure",
+      "Blob Storage"
+    ]
+  }
+},
+{
+  "name": "KeyVaultLinkedService",
+  "properties": {
+    "description": "Linked service for Azure Key Vault",
+    "type": "AzureKeyVault",
+    "typeProperties": {
+      "baseUrl": "@{linkedService().KeyVaultUrl}"
+    },
+    "annotations": [
+      "Logistics",
+      "Azure",
+      "Key Vault",
+      "Security"
+    ]
+  }
+}
+
+
+
+
+

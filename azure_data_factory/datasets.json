@@ -1,0 +1,214 @@
+{
+  "name": "TMSSourceDataset",
+  "properties": {
+    "description": "TMS source system dataset",
+    "linkedServiceName": {
+      "referenceName": "TMSSourceLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "dbo",
+      "table": "shipments"
+    },
+    "annotations": [
+      "Logistics",
+      "TMS",
+      "Source Data"
+    ]
+  }
+},
+{
+  "name": "ERPSourceDataset",
+  "properties": {
+    "description": "ERP source system dataset",
+    "linkedServiceName": {
+      "referenceName": "ERPSourceLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "dbo",
+      "table": "orders"
+    },
+    "annotations": [
+      "Logistics",
+      "ERP",
+      "Source Data"
+    ]
+  }
+},
+{
+  "name": "CRMSourceDataset",
+  "properties": {
+    "description": "CRM source system dataset",
+    "linkedServiceName": {
+      "referenceName": "CRMSourceLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "dbo",
+      "table": "customers"
+    },
+    "annotations": [
+      "Logistics",
+      "CRM",
+      "Source Data"
+    ]
+  }
+},
+{
+  "name": "TMSStagingDataset",
+  "properties": {
+    "description": "TMS staging table dataset",
+    "linkedServiceName": {
+      "referenceName": "DataWarehouseLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "staging",
+      "table": "tms_shipments"
+    },
+    "annotations": [
+      "Logistics",
+      "TMS",
+      "Staging"
+    ]
+  }
+},
+{
+  "name": "ERPStagingDataset",
+  "properties": {
+    "description": "ERP staging table dataset",
+    "linkedServiceName": {
+      "referenceName": "DataWarehouseLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "staging",
+      "table": "erp_orders"
+    },
+    "annotations": [
+      "Logistics",
+      "ERP",
+      "Staging"
+    ]
+  }
+},
+{
+  "name": "CRMStagingDataset",
+  "properties": {
+    "description": "CRM staging table dataset",
+    "linkedServiceName": {
+      "referenceName": "DataWarehouseLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "staging",
+      "table": "crm_customers"
+    },
+    "annotations": [
+      "Logistics",
+      "CRM",
+      "Staging"
+    ]
+  }
+},
+{
+  "name": "TransformedDataDataset",
+  "properties": {
+    "description": "Transformed data dataset",
+    "linkedServiceName": {
+      "referenceName": "DataWarehouseLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "staging",
+      "table": "transformed_data"
+    },
+    "annotations": [
+      "Logistics",
+      "Transformed Data"
+    ]
+  }
+},
+{
+  "name": "ArchiveDataset",
+  "properties": {
+    "description": "Archive dataset for processed data",
+    "linkedServiceName": {
+      "referenceName": "AWSStorageLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "DelimitedText",
+    "typeProperties": {
+      "location": {
+        "type": "AmazonS3Location",
+        "bucketName": "logistics-data-warehouse",
+        "folderPath": "archive/data",
+        "fileName": "@{concat('etl_archive_', formatDateTime(pipeline().TriggerTime, 'yyyyMMdd_HHmmss'), '.csv')}"
+      },
+      "columnDelimiter": ",",
+      "rowDelimiter": "\n",
+      "encodingName": "UTF-8",
+      "compressionCodec": "gzip",
+      "compressionLevel": "Optimal",
+      "quoteChar": "\"",
+      "escapeChar": "\\",
+      "firstRowAsHeader": true
+    },
+    "annotations": [
+      "Logistics",
+      "Archive",
+      "AWS S3"
+    ]
+  }
+},
+{
+  "name": "ErrorLogDataset",
+  "properties": {
+    "description": "Error logging dataset",
+    "linkedServiceName": {
+      "referenceName": "DataWarehouseLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "etl",
+      "table": "etl_error_log"
+    },
+    "annotations": [
+      "Logistics",
+      "Error Logging"
+    ]
+  }
+},
+{
+  "name": "DataQualityMetricsDataset",
+  "properties": {
+    "description": "Data quality metrics dataset",
+    "linkedServiceName": {
+      "referenceName": "DataWarehouseLinkedService",
+      "type": "LinkedServiceReference"
+    },
+    "type": "SqlServerTable",
+    "typeProperties": {
+      "schema": "etl",
+      "table": "data_quality_metrics"
+    },
+    "annotations": [
+      "Logistics",
+      "Data Quality"
+    ]
+  }
+}
+
+
+
+
+
